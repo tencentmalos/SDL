@@ -3547,6 +3547,21 @@ if(SDL_STATIC)
   set_property(TARGET SDL2-static PROPERTY INTERFACE_SDL2_SHARED FALSE)
   set_property(TARGET SDL2-static APPEND PROPERTY  COMPATIBLE_INTERFACE_STRING "SDL_VERSION")
   set_property(TARGET SDL2-static PROPERTY INTERFACE_SDL_VERSION "SDL2")
+  if(DEFINED CITRA_USE_UNITY_BUILD AND CITRA_USE_UNITY_BUILD)
+    set_target_properties(SDL2-static PROPERTIES UNITY_BUILD ON)
+    file(GLOB_RECURSE SDL2_STATIC_UNITY_EXCLUDED_SOURCES
+      ${SDL2_SOURCE_DIR}/src/audio/*/*.c
+      ${SDL2_SOURCE_DIR}/src/dynapi/*.c
+      ${SDL2_SOURCE_DIR}/src/joystick/*.c
+      ${SDL2_SOURCE_DIR}/src/libm/*.c
+      ${SDL2_SOURCE_DIR}/src/thread/*/*.c
+      ${SDL2_SOURCE_DIR}/src/video/*/*.c
+    )
+    set_source_files_properties(
+      ${SDL2_STATIC_UNITY_EXCLUDED_SOURCES}
+      PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON
+    )
+  endif()
 endif()
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DSDL_BUILD_MAJOR_VERSION=${SDL_MAJOR_VERSION}")
